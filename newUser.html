@@ -5,7 +5,7 @@
     </head>
     <body>
         <h1>Enter New Account Information</h1>
-        <form action="/home" method="POST">
+        <form action="/new_user_action" method="POST">
             <label for="username">Username:</label>
             <input type="text" id="username" name="username"><br>
             <label for="password">Password:</label>
@@ -16,10 +16,5 @@
             <input type="radio" id="developer_type" name="type" group="account_type" value="developer"> Developer<br>
             <button type="submit" value="Submit">Create</button>
         </form>
-        //add some logic to check if username already exists
-        //add some logic to check if password is strong enough
-        //add some logic to check if password and confirm password match
-        //add some logic to check if username and password are not empty
-        //add some logic to add user to database
     </body>
 </html>

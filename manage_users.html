@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Not Steam Users Management</title>
+        <script>
+            fetch('/users_data')
+            .then(function (res) { return res.json() })
+            .then(function (list) {
+            var ul = document.getElementById('userList')
+            if (list.length==0) {
+                ul.textContent = 'There are no users available.'
+                return
+            }
+            for (var i = 0; i<list.length;i++) {
+                var li = document.createElement('li')
+                var a = document.createElement('a')
+                a.href = '/user/admin/' + list[i]._id
+                a.textContent = list[i].username
+                li.appendChild(a)
+                ul.appendChild(li)
+            }
+            })
+        </script>
+    </head>
+    <body>
+        <h1>Users</h1>
+        <ul id="userList"></ul>
+    </body>
+</html>

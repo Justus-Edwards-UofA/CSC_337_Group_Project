@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Not Steam Store</title>
+        <script>
+            fetch('/store_data')
+            .then(function (res) { return res.json() })
+            .then(function (list) {
+            var ul = document.getElementById('gameList')
+            if (list.length==0) {
+                ul.textContent = 'There are no games available.'
+                return
+            }
+            for (var i = 0; i<list.length;i++) {
+                var li = document.createElement('li')
+                var a = document.createElement('a')
+                a.href = '/game/' + list[i]._id
+                a.textContent = list[i].title
+                li.appendChild(a)
+                ul.appendChild(li)
+            }
+            })
+        </script>
+    </head>
+    <body>
+        <h1>Store</h1>
+        <ul id="gameList"></ul>
+    </body>
+</html>
