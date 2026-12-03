@@ -156,7 +156,7 @@ app.get('/game/:id', requireLogin, async (req, res) => {
         <!DOCTYPE html>
         <html>
             <head>
-                <title>Not Steam Game Management</title>
+                <title>Not Steam ${game.title}</title>
             </head>
             <body>
                 <h1>Game Details</h1>
@@ -212,14 +212,6 @@ app.post('/create_game_action', requireDeveloper, express.urlencoded(), async (r
     return res.sendFile(path.join(__dirname, 'create_game_action_failure.html'))
 })
 
-app.get('/manage_games_admin', requireAdmin, (req, res) => {
-    res.sendFile(path.join(__dirname, 'manage_games_admin.html'))
-})
-
-app.get('/game/admin/:id', requireAdmin, (req, res) => {
-    res.sendFile(path.join(__dirname, 'manage_games_admin.html'))
-})
-
 app.get('/manage_games_developer', requireDeveloper, (req, res) => {
     res.sendFile(path.join(__dirname, 'manage_games_developer.html'))
 })
@@ -230,13 +222,166 @@ app.get('/manage_games_developer_data', requireDeveloper, async (req, res) => {
     res.json(createdGames)
 })
 
+app.get('/game/developer/:id', requireDeveloper, async (req, res) => {
+    try {
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(400).send('Invalid game id')
+        }
+        var game = await games.findOne({ _id: new ObjectId(req.params.id) })
+        if (game==null) {
+            return res.status(404).send('Game not found')
+        }
+        var page = `
+        <!DOCTYPE html>
+        <html>
+            <head>
+                <title>Not Steam Game Management</title>
+            </head>
+            <body>
+                <h1>Game Details</h1>
+                <form action="/edit_game/${game._id}" method="POST">
+                    <label for="title">Title:</label>
+                    <input type="text" id="title" name="title" autocomplete="${game.title}"><br>
+                    <label for="description">Description:</label>
+                    <textarea id="description" name="description" autocomplete="${game.description}"></textarea><br>
+                    <label for="price">Price:</label>
+                    <input type="number" id="price" name="price" step="0.01" autocomplete="${Number(game.price).toFixed(2)}"><br>
+                    <button type="submit" value="Submit">Update Game</button>
+                </form>
+                <form action="/delete_game/developer/${game._id}" method="POST">
+                    <button type="submit">Delete Game</button>
+                </form>
+                <a href="/manage_games_developer">Back to Manager</a>
+            </body>
+        </html>
+        `
+        res.send(page)
+    } catch (err) {
+        console.error(err)
+        res.status(500).send('Server error')
+    }
+})
+
+app.post('/edit_game/:id', requireDeveloper, async (req, res) => {
+    try {
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(400).send('Invalid game id')
+        }
+        var game = await games.findOne({ _id: new ObjectId(req.params.id) })
+        if (game==null) {
+            return res.status(404).send('Game not found')
+        }
+        await games.updateOne({ _id: game._id }, { $set: { title: req.body.title, description: req.body.description, price: parseFloat(req.body.price) } })
+        res.redirect('/manage_games_developer')
+    } catch (err) {
+        console.error(err)
+        res.status(500).send('Server error')
+    }
+})
+
+app.post('/delete_game/developer/:id', requireDeveloper, async (req, res) => {
+    try {
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(400).send('Invalid game id')
+        }
+        var gameId = new ObjectId(req.params.id)
+        var result = await games.deleteOne({ _id: gameId })
+        if (result.deletedCount==0) {
+            return res.status(404).send('Game not found')
+        }
+        await users.updateMany({}, { $pull: { library: gameId, games: gameId } })
+        res.redirect('/manage_games_developer')
+    } catch (err) {
+        console.error(err)
+        res.status(500).send('Server error')
+    }
+})
+
+app.get('/manage_games_admin', requireAdmin, (req, res) => {
+    res.sendFile(path.join(__dirname, 'manage_games_admin.html'))
+})
+
+app.get('/game/admin/:id', requireAdmin, async (req, res) => {
+    try {
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(400).send('Invalid game id')
+        }
+        var game = await games.findOne({ _id: new ObjectId(req.params.id) })
+        if (game==null) {
+            return res.status(404).send('Game not found')
+        }
+        var page = `
+        <!DOCTYPE html>
+        <html>
+            <head>
+                <title>Not Steam Game Management</title>
+            </head>
+            <body>
+                <h1>Game Details</h1>
+                <p>Title: ${game.title}</p>
+                <p>Description: ${game.description}</p>
+                <p>Price: $${Number(game.price).toFixed(2)}</p>
+                <form action="/delete_game/admin/${game._id}" method="POST">
+                    <button type="submit">Delete Game</button>
+                </form>
+                <a href="/store">Back to Store</a>
+            </body>
+        </html>
+        `
+        res.send(page)
+    } catch (err) {
+        console.error(err)
+        res.status(500).send('Server error')
+    }
+})
+
+app.post('/delete_game/admin/:id', requireAdmin, async (req, res) => {
+    try {
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(400).send('Invalid game id')
+        }
+        var gameId = new ObjectId(req.params.id)
+        var result = await games.deleteOne({ _id: gameId })
+        if (result.deletedCount==0) {
+            return res.status(404).send('Game not found')
+        }
+        await users.updateMany({}, { $pull: { library: gameId, games: gameId } })
+        res.redirect('/manage_games_admin')
+    } catch (err) {
+        console.error(err)
+        res.status(500).send('Server error')
+    }
+})
+
 app.get('/manage_users', requireAdmin, (req, res) => {
     res.sendFile(path.join(__dirname, 'manage_users.html'))
 })
 
-app.get('/users_data', requireLogin, async (req, res) => {
+app.get('/users_data', requireAdmin, async (req, res) => {
     var allUsers = await users.find({}).toArray()
     res.json(allUsers)
+})
+
+app.post('/delete_user/:id', requireAdmin, async (req, res) => {
+    try {
+        if (!ObjectId.isValid(req.params.id)) {
+            return res.status(400).send('Invalid user id')
+        }
+        var userId = new ObjectId(req.params.id)
+        var user = await users.findOne({ _id: userId })
+        if (user==null) {
+            return res.status(404).send('User not found')
+        }
+        var theirGames = await games.find({ developer: user.username }).project({ _id: 1 }).toArray()
+        var ids = theirGames.map(function (game) { return game._id })
+        await games.deleteMany({ developer: user.username })
+        await users.updateMany({}, { $pull: { library: { $in: ids }, games: { $in: ids } } })
+        await users.deleteOne({ _id: userId })
+        res.redirect('/manage_users')
+    } catch (err) {
+        console.error(err)
+        res.status(500).send('Server error')
+    }
 })
 
 app.listen(8080,()=>{
