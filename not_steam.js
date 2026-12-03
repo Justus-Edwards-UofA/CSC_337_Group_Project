@@ -2,6 +2,44 @@ var express = require('express')
 var app = express()
 var fs = require('fs')
 var path = require('path')
+var { MongoClient } = require('mongodb')
+const crypto = require('crypto')
+
+async function start() {
+    var client = new MongoClient('mongodb://localhost:27017')
+    await client.connect()
+    var db = client.db('not_steamDB')
+    var users = db.collection('users')
+    var games = db.collection('games')
+    var reviews = db.collection('reviews')
+    await users.createIndex({ username: 1 }, { unique: true })
+    await games.createIndex({ title: 1 }, { unique: true })
+    await reviews.createIndex({ gameId: 1 })
+    var sampleAccounts = [
+        { username: 'admin', password: 'admin', usertype: 'admin' },
+        { username: 'not ubisoft',  password: 'dev',   usertype: 'developer' },
+        { username: 'alice', password: 'alice123', usertype: 'student' }
+    ]
+    for (var user of sampleAccounts) {
+        var hashedPass = crypto.createHash('sha256').update(user.password).digest('hex')
+        await users.updateOne(
+            { username: user.username },
+            { $setOnInsert: { username: user.username, password: hashedPass, usertype: user.usertype, library: [], games: [] } },
+            { upsert: true }
+        )
+    }
+    var sampleGames = [
+        { title: 'Not Minecraft',  genre: 'Adventure', description: 'Mine of the craft.', price: 9.99, developer: 'not ubisoft' },
+        { title: 'Not Call of Duty', genre: 'RPG',      description: 'What went wrong?',  price: 14.99, developer: 'not ubisoft' }
+    ]
+    for (var game of sampleGames) {
+        await games.updateOne({ title: game.title }, { $setOnInsert: game }, { upsert: true })
+    }
+    console.log('Startup complete. Admin login: admin / admin, Developer login: not ubisoft / dev, User login: alice / alice123')
+    await client.close()
+}
+
+start().catch(function (err) { console.error(err); process.exit(1) })
 
 function requireLogin(req, res, next) {
     if (!req.session.username) {
@@ -167,9 +205,12 @@ app.get('/game/:id', requireLogin, async (req, res) => {
                         return
                     }
                     for (var i=0; i<list.length;i++) {
-                        var li = document.createElement('li')
-                        li.textContent = list[i].username + ': ' + list[i].review
-                        ul.appendChild(li)
+                        var li1 = document.createElement('li')
+                        var li2 = document.createElement('li')
+                        li1.textContent = list[i].type
+                        li2.textContent = list[i].username + ': ' + list[i].review
+                        ul.appendChild(li1)
+                        ul.appendChild(li2)
                     }   
                     })
                 </script>
@@ -196,6 +237,8 @@ app.get('/game/:id', requireLogin, async (req, res) => {
         else {
             page += `
                     <form action="/review/${game._id}" method="POST">
+                        <input type="radio" id="positive" name="type" group="review_type" value="positive" checked> Positive<br>
+                        <input type="radio" id="negative" name="type" group="review_type" value="negative"> Negative<br>
                         <label for="review">Review:</label>
                         <textarea id="review" name="review" placeholder="Enter your review here..."></textarea><br>
                         <button type="submit">Review Game</button>
@@ -232,7 +275,7 @@ app.post('/review/:id', requireLogin, express.urlencoded(), async (req, res) => 
         if (owned==null) {
             return res.status(400).send('You don\'t own this game')
         }
-        await reviews.insertOne({ review: req.body.review, username: req.session.username , gameId: game._id })
+        await reviews.insertOne({ type: req.body.type, review: req.body.review, username: req.session.username , gameId: game._id })
         res.redirect('/game/' + game._id)
     } catch (err) {
         console.error(err)
@@ -268,7 +311,7 @@ app.get('/create_game', requireDeveloper, (req, res) => {
 app.post('/create_game_action', requireDeveloper, express.urlencoded(), async (req, res) => {
     var game = await games.findOne({title: req.body.title})
     if (game==null) {
-        await games.insertOne({ title: req.body.title, description: req.body.description, price: parseFloat(req.body.price) })
+        await games.insertOne({ title: req.body.title, genre: req.body.genre, description: req.body.description, price: parseFloat(req.body.price) })
         await users.updateOne({ username: req.session.username }, { $push: { games: req.body.title } })
         return res.redirect('/home')
     }
