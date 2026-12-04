@@ -1,31 +1,89 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Not Steam Game Management</title>
+        <title>Vapor Game Management</title>
+        <link rel="stylesheet" href="/style.css">
         <script>
-            fetch('/manage_games_developer_data')
-            .then(function (res) { return res.json() })
-            .then(function (list) {
-            var ul = document.getElementById('gameList')
-            if (list.length==0) {
-                ul.textContent = 'You do not have any games yet.'
-                return
+            function makeGameTable(games, link)
+            {
+                var table = document.createElement('table')
+                var headers = ['Title', 'Genre', 'Developer', 'Price']
+                var headerRow = document.createElement('tr')
+                for (var i = 0; i < headers.length; i++)
+                {
+                    var th = document.createElement('th')
+                    th.appendChild(document.createTextNode(headers[i]))
+                    headerRow.appendChild(th)
+                }
+                table.appendChild(headerRow)
+
+                for (var i = 0; i < games.length; i++)
+                {
+                    var tr = document.createElement('tr')
+
+                    var titleTd = document.createElement('td')
+                    var a = document.createElement('a')
+                    a.href = link + games[i]._id
+                    a.appendChild(document.createTextNode(games[i].title))
+                    titleTd.appendChild(a)
+                    tr.appendChild(titleTd)
+
+                    var genreTd = document.createElement('td')
+                    genreTd.appendChild(document.createTextNode(games[i].genre))
+                    tr.appendChild(genreTd)
+
+                    var devTd = document.createElement('td')
+                    devTd.appendChild(document.createTextNode(games[i].developer))
+                    tr.appendChild(devTd)
+
+                    var priceTd = document.createElement('td')
+                    priceTd.appendChild(document.createTextNode('$' + Number(games[i].price).toFixed(2)))
+                    tr.appendChild(priceTd)
+
+                    table.appendChild(tr)
+                }
+                return table
             }
-            for (var i = 0; i<list.length;i++) {
-                var li = document.createElement('li')
-                var a = document.createElement('a')
-                a.href = '/game/developer/' + list[i]._id
-                a.textContent = list[i].title
-                li.appendChild(a)
-                ul.appendChild(li)
+
+            window.onload = function ()
+            {
+                fetch('/manage_games_developer_data')
+                .then(function (res)
+                {
+                    return res.json()
+                })
+                .then(function (list)
+                {
+                    var div = document.getElementById('game-div')
+                    if (list.length == 0)
+                    {
+                        div.appendChild(document.createTextNode('You have not made any games yet.'))
+                        return
+                    }
+                    div.appendChild(makeGameTable(list, '/game/developer/'))
+                })
             }
-            })
         </script>
     </head>
     <body>
-        <h1>My Games</h1>
-        <a href="/home">Back to Home</a>
-        <a href="/create_game">Create new game</a>
-        <ul id="gameList"></ul>
+        <div id="header">
+            <div id="logo">VAPOR</div>
+            <a href="/home">Home</a>
+            <a href="/store">Store</a>
+            <a href="/library">Library</a>
+            <a href="/edit_profile">Edit Profile</a>
+            <a href="/create_game">Create Game</a>
+            <a href="/manage_games_developer">Manage Games</a>
+            <form action="/logout" method="POST">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+        <div id="content">
+            <h1>Manage My Games</h1>
+            <p class="note">Click a game to edit or delete it.</p>
+            <div id="game-div"></div>
+            <br>
+            <a href="/create_game">Create new game</a>
+        </div>
     </body>
 </html>

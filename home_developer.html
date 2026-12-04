@@ -1,18 +1,27 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Not Steam Home</title>
+        <title>Vapor Home</title>
+        <link rel="stylesheet" href="/style.css">
     </head>
     <body>
-        <a href="/store">Store</a>
-        <a href="/library">Library</a>
-        <a href="/edit_profile">Edit Profile</a>
-        <a href="/create_game">Create Game</a>
-        <a href="/manage_games_developer">Manage Games</a>
-        <form action="/logout" method="POST">
-            <button type="submit">Logout</button>
-        </form>
-        <h1>Home</h1>
-        <p>Welcome to Not Steam, a website that allows you to download and play games.</p>
+        <div id="header">
+            <div id="logo">VAPOR</div>
+            <a href="/home">Home</a>
+            <a href="/store">Store</a>
+            <a href="/library">Library</a>
+            <a href="/edit_profile">Edit Profile</a>
+            <a href="/create_game">Create Game</a>
+            <a href="/manage_games_developer">Manage Games</a>
+            <form action="/logout" method="POST">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+        <div id="content">
+            <h1>Home</h1>
+            <p>Welcome to Vapor, the best website to buy games for PC on!</p>
+            <p>Use <a href="/store">Store</a> to buy some games, and <a href="/library">Library</a> to see the games you already bought!</p>
+            <p>Since you have a developer account, you can also add your own games with <a href="/create_game">Create Game</a> and change or delete them in <a href="/manage_games_developer">Manage Games</a>.</p>
+        </div>
     </body>
 </html>

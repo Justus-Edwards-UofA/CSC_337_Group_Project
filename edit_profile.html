@@ -1,18 +1,71 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Not Steam Home</title>
+        <title>Vapor Edit Profile</title>
+        <link rel="stylesheet" href="/style.css">
+        <script>
+            function addLink(span, href, text)
+            {
+                var a = document.createElement('a')
+                a.href = href
+                a.appendChild(document.createTextNode(text))
+                span.appendChild(document.createTextNode(' '))
+                span.appendChild(a)
+            }
+
+            function addRoleLinks()
+            {
+                fetch('/user_type')
+                .then(function (res)
+                {
+                    return res.json()
+                })
+                .then(function (data)
+                {
+                    var span = document.getElementById('role-links')
+                    if (data.usertype == 'developer')
+                    {
+                        addLink(span, '/create_game', 'Create Game')
+                        addLink(span, '/manage_games_developer', 'Manage Games')
+                    }
+                    else if (data.usertype == 'admin')
+                    {
+                        addLink(span, '/manage_users', 'Manage Users')
+                        addLink(span, '/manage_games_admin', 'Manage Games')
+                    }
+                })
+            }
+
+            window.onload = function ()
+            {
+                addRoleLinks()
+            }
+        </script>
     </head>
     <body>
-        <form action="/edit_profile_action" method="POST">
-            <label for="username">Username:</label>
-            <input type="text" id="username" name="username"><br>
-            <label for="password">Password:</label>
-            <input type="password" id="password" name="password"><br>
-            <label for="confirm_password">Confirm Password:</label>
-            <input type="password" id="confirm_password" name="confirm_password"><br>
-            <button type="submit" value="Submit">Update Profile</button>
-        </form>
-        <a href="/home">Back to Home</a>
+        <div id="header">
+            <div id="logo">VAPOR</div>
+            <a href="/home">Home</a>
+            <a href="/store">Store</a>
+            <a href="/library">Library</a>
+            <a href="/edit_profile">Edit Profile</a>
+            <span id="role-links"></span>
+            <form action="/logout" method="POST">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+        <div id="content">
+            <h1>Edit Profile</h1>
+            <p class="note">Leave a field blank to keep it the same.</p>
+            <form action="/edit_profile_action" method="POST">
+                <label for="username">New Username:</label>
+                <input type="text" class="box" id="username" name="username"><br>
+                <label for="password">New Password:</label>
+                <input type="password" class="box" id="password" name="password"><br>
+                <label for="confirm_password">Confirm Password:</label>
+                <input type="password" class="box" id="confirm_password" name="confirm_password"><br>
+                <button type="submit" value="Submit">Update Profile</button>
+            </form>
+        </div>
     </body>
 </html>

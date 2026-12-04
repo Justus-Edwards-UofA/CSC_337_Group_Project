@@ -1,31 +1,131 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Not Steam Library</title>
+        <title>Vapor Library</title>
+        <link rel="stylesheet" href="/style.css">
         <script>
-            fetch('/library_data')
-            .then(function (res) { return res.json() })
-            .then(function (list) {
-            var ul = document.getElementById('gameList')
-            if (list.length==0) {
-                ul.textContent = 'You do not own any games yet.'
-                return
-            }
-            for (var i=0; i<list.length;i++) {
-                var li = document.createElement('li')
+            function addLink(span, href, text)
+            {
                 var a = document.createElement('a')
-                a.href = '/game/' + list[i]._id
-                a.textContent = list[i].title
-                li.appendChild(a)
-                ul.appendChild(li)
+                a.href = href
+                a.appendChild(document.createTextNode(text))
+                span.appendChild(document.createTextNode(' '))
+                span.appendChild(a)
             }
-            })
+
+            function addRoleLinks()
+            {
+                fetch('/user_type')
+                .then(function (res)
+                {
+                    return res.json()
+                })
+                .then(function (data)
+                {
+                    var span = document.getElementById('role-links')
+                    if (data.usertype == 'developer')
+                    {
+                        addLink(span, '/create_game', 'Create Game')
+                        addLink(span, '/manage_games_developer', 'Manage Games')
+                    }
+                    else if (data.usertype == 'admin')
+                    {
+                        addLink(span, '/manage_users', 'Manage Users')
+                        addLink(span, '/manage_games_admin', 'Manage Games')
+                    }
+                })
+            }
+
+            var items = []
+
+            function showDetail(game, item)
+            {
+                for (var i = 0; i < items.length; i++)
+                {
+                    items[i].setAttribute('class', 'library-item')
+                }
+                item.setAttribute('class', 'library-item selected')
+
+                var detail = document.getElementById('library-detail')
+                detail.innerHTML = ''
+
+                var h2 = document.createElement('h2')
+                h2.appendChild(document.createTextNode(game.title))
+                detail.appendChild(h2)
+
+                var info = document.createElement('p')
+                info.setAttribute('class', 'detail-info')
+                info.appendChild(document.createTextNode(game.genre + ' | by ' + game.developer))
+                detail.appendChild(info)
+
+                var desc = document.createElement('p')
+                desc.appendChild(document.createTextNode(game.description))
+                detail.appendChild(desc)
+
+                var a = document.createElement('a')
+                a.href = '/game/' + game._id
+                a.appendChild(document.createTextNode('Go to game page to write a review'))
+                detail.appendChild(a)
+            }
+
+            function makeLibraryItem(game)
+            {
+                var item = document.createElement('div')
+                item.setAttribute('class', 'library-item')
+                item.appendChild(document.createTextNode(game.title))
+                item.onclick = function ()
+                {
+                    showDetail(game, item)
+                }
+                items.push(item)
+                return item
+            }
+
+            window.onload = function ()
+            {
+                addRoleLinks()
+                fetch('/library_data')
+                .then(function (res)
+                {
+                    return res.json()
+                })
+                .then(function (list)
+                {
+                    var listDiv = document.getElementById('library-list')
+                    var detail = document.getElementById('library-detail')
+                    if (list.length == 0)
+                    {
+                        listDiv.style.display = 'none'
+                        detail.style.marginLeft = '0'
+                        detail.style.width = '820px'
+                        detail.innerHTML = 'You do not own any games yet. Check out the <a href="/store">Store</a>.'
+                        return
+                    }
+                    for (var i = 0; i < list.length; i++)
+                    {
+                        listDiv.appendChild(makeLibraryItem(list[i]))
+                    }
+                    showDetail(list[0], items[0])
+                })
+            }
         </script>
     </head>
     <body>
-        <h1>My Games</h1>
-        <a href="/home">Back to Home</a>
-        <a href="/store">Go to Store</a>
-        <ul id="gameList"></ul>
+        <div id="header">
+            <div id="logo">VAPOR</div>
+            <a href="/home">Home</a>
+            <a href="/store">Store</a>
+            <a href="/library">Library</a>
+            <a href="/edit_profile">Edit Profile</a>
+            <span id="role-links"></span>
+            <form action="/logout" method="POST">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+        <div id="content">
+            <h1>My Library</h1>
+            <div id="library-list"></div>
+            <div id="library-detail"></div>
+        </div>
     </body>
 </html>

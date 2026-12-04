@@ -1,0 +1,188 @@
+/* Vapor shared styles */
+body
+{
+    margin: 0;
+    background-color: #1b2230;
+    color: #d8dee9;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+}
+#header
+{
+    background-color: #1f4f8a;
+    padding: 12px 20px;
+}
+#logo
+{
+    display: inline-block;
+    color: #ffcc33;
+    font-size: 24px;
+    font-weight: bold;
+    margin-right: 30px;
+}
+#header a
+{
+    color: white;
+    text-decoration: none;
+    margin-right: 15px;
+}
+#header form
+{
+    display: inline-block;
+}
+#header button
+{
+    padding: 4px 10px;
+}
+#content
+{
+    width: 860px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #252e3e;
+    border: 1px solid #34405a;
+}
+h1
+{
+    font-size: 20px;
+    color: #7fb3ff;
+    margin-top: 0;
+}
+h2
+{
+    color: white;
+    margin-top: 0;
+}
+a
+{
+    color: #7fb3ff;
+}
+table
+{
+    border-collapse: collapse;
+    width: 100%;
+}
+th, td
+{
+    border: 1px solid #3a4760;
+    padding: 8px;
+    text-align: left;
+}
+th
+{
+    background-color: #2f3b52;
+    color: white;
+}
+button
+{
+    background-color: #ffcc33;
+    color: #1b2230;
+    border: 1px solid #d9a600;
+    padding: 6px 14px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+}
+label
+{
+    display: inline-block;
+    width: 150px;
+    vertical-align: top;
+    padding-top: 4px;
+}
+.box
+{
+    width: 250px;
+    padding: 4px;
+    margin-bottom: 10px;
+    background-color: #1b2230;
+    color: #d8dee9;
+    border: 1px solid #4a5875;
+    font-family: Arial, Helvetica, sans-serif;
+}
+textarea.box
+{
+    height: 80px;
+}
+.note
+{
+    color: #9aa5b8;
+}
+
+/* Store page */
+#search
+{
+    width: 300px;
+    margin-bottom: 15px;
+}
+.game-row
+{
+    background-color: #2f3b52;
+    padding: 12px;
+    margin-bottom: 8px;
+}
+.game-title
+{
+    font-size: 16px;
+    font-weight: bold;
+    color: white;
+    text-decoration: none;
+}
+.game-info
+{
+    color: #9aa5b8;
+    font-size: 12px;
+    margin-top: 4px;
+}
+.price
+{
+    float: right;
+    background-color: #1b2230;
+    color: #ffcc33;
+    font-weight: bold;
+    padding: 6px 10px;
+}
+.owned
+{
+    float: right;
+    background-color: #1f4f8a;
+    color: white;
+    font-weight: bold;
+    padding: 6px 10px;
+}
+
+/* Library page */
+#library-list
+{
+    display: inline-block;
+    vertical-align: top;
+    width: 230px;
+    background-color: #1b2230;
+    border: 1px solid #34405a;
+}
+.library-item
+{
+    padding: 10px;
+    border-bottom: 1px solid #34405a;
+    cursor: pointer;
+}
+.selected
+{
+    background-color: #1f4f8a;
+    color: white;
+    font-weight: bold;
+}
+#library-detail
+{
+    display: inline-block;
+    vertical-align: top;
+    width: 566px;
+    margin-left: 16px;
+    min-height: 200px;
+    background-color: #2f3b52;
+    padding: 20px;
+}
+.detail-info
+{
+    color: #9aa5b8;
+}

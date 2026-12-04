@@ -1,20 +1,35 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Not Steam Create Game</title>
+        <title>Vapor Create Game</title>
+        <link rel="stylesheet" href="/style.css">
     </head>
     <body>
-        <h1>Create New Game</h1>
-        <form action="/create_game_action" method="POST">
-            <label for="title">Title:</label>
-            <input type="text" id="title" name="title"><br>
-            <label for="genre">Genre:</label>
-            <input type="text" id="genre" name="genre"><br>
-            <label for="description">Description:</label>
-            <textarea id="description" name="description"></textarea><br>
-            <label for="price">Price:</label>
-            <input type="number" id="price" name="price" step="0.01"><br>
-            <button type="submit" value="Submit">Create</button>
-        </form>
+        <div id="header">
+            <div id="logo">VAPOR</div>
+            <a href="/home">Home</a>
+            <a href="/store">Store</a>
+            <a href="/library">Library</a>
+            <a href="/edit_profile">Edit Profile</a>
+            <a href="/create_game">Create Game</a>
+            <a href="/manage_games_developer">Manage Games</a>
+            <form action="/logout" method="POST">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+        <div id="content">
+            <h1>Create New Game</h1>
+            <form action="/create_game_action" method="POST">
+                <label for="title">Title:</label>
+                <input type="text" class="box" id="title" name="title"><br>
+                <label for="genre">Genre:</label>
+                <input type="text" class="box" id="genre" name="genre"><br>
+                <label for="description">Description:</label>
+                <textarea class="box" id="description" name="description"></textarea><br>
+                <label for="price">Price:</label>
+                <input type="number" class="box" id="price" name="price" step="0.01" min="0"><br>
+                <button type="submit" value="Submit">Create</button>
+            </form>
+        </div>
     </body>
 </html>

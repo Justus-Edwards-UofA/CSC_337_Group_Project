@@ -1,20 +1,29 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Not Steam New User</title>
+        <title>Vapor New User</title>
+        <link rel="stylesheet" href="/style.css">
     </head>
     <body>
-        <h1>Enter New Account Information</h1>
-        <form action="/new_user_action" method="POST">
-            <label for="username">Username:</label>
-            <input type="text" id="username" name="username"><br>
-            <label for="password">Password:</label>
-            <input type="password" id="password" name="password"><br>
-            <label for="confirm_password">Confirm Password:</label>
-            <input type="password" id="confirm_password" name="confirm_password"><br>
-            <input type="radio" id="user" name="type" value="user" checked> User<br>
-            <input type="radio" id="developer" name="type" value="developer"> Developer<br>
-            <button type="submit" value="Submit">Create</button>
-        </form>
+        <div id="header">
+            <div id="logo">VAPOR</div>
+        </div>
+        <div id="content">
+            <h1>Create an Account</h1>
+            <form action="/new_user_action" method="POST">
+                <label for="username">Username:</label>
+                <input type="text" class="box" id="username" name="username"><br>
+                <label for="password">Password:</label>
+                <input type="password" class="box" id="password" name="password"><br>
+                <label for="confirm_password">Confirm Password:</label>
+                <input type="password" class="box" id="confirm_password" name="confirm_password"><br>
+                <label>Account Type:</label>
+                <input type="radio" id="user" name="type" value="user" checked> User
+                <input type="radio" id="developer" name="type" value="developer"> Developer<br><br>
+                <button type="submit" value="Submit">Create</button>
+            </form>
+            <p class="note">Passwords must be at least 8 characters long and have an uppercase letter, a lowercase letter, and a number.</p>
+            <a href="/login">Back to login page</a>
+        </div>
     </body>
 </html>

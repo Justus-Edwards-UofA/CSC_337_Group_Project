@@ -1,12 +1,64 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Not Steam Failed Edit Profile</title>
+        <title>Vapor Failed Edit Profile</title>
+        <link rel="stylesheet" href="/style.css">
+        <script>
+            function addLink(span, href, text)
+            {
+                var a = document.createElement('a')
+                a.href = href
+                a.appendChild(document.createTextNode(text))
+                span.appendChild(document.createTextNode(' '))
+                span.appendChild(a)
+            }
+
+            function addRoleLinks()
+            {
+                fetch('/user_type')
+                .then(function (res)
+                {
+                    return res.json()
+                })
+                .then(function (data)
+                {
+                    var span = document.getElementById('role-links')
+                    if (data.usertype == 'developer')
+                    {
+                        addLink(span, '/create_game', 'Create Game')
+                        addLink(span, '/manage_games_developer', 'Manage Games')
+                    }
+                    else if (data.usertype == 'admin')
+                    {
+                        addLink(span, '/manage_users', 'Manage Users')
+                        addLink(span, '/manage_games_admin', 'Manage Games')
+                    }
+                })
+            }
+
+            window.onload = function ()
+            {
+                addRoleLinks()
+            }
+        </script>
     </head>
     <body>
-        <h1>Username already exists or password fields invalid</h1>
-        <p>Passwords must match, be at least 8 characters long, include at least one uppercase letter, one lowercase letter, and one number.</p>
-        <a href="/edit_profile">Go back to edit profile page</a><br>
-        <a href="/home">Go back to home page</a><br>
+        <div id="header">
+            <div id="logo">VAPOR</div>
+            <a href="/home">Home</a>
+            <a href="/store">Store</a>
+            <a href="/library">Library</a>
+            <a href="/edit_profile">Edit Profile</a>
+            <span id="role-links"></span>
+            <form action="/logout" method="POST">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+        <div id="content">
+            <h1>Username already exists or password fields invalid</h1>
+            <p class="note">Passwords must match, be at least 8 characters long, and have an uppercase letter, a lowercase letter, and a number.</p>
+            <a href="/edit_profile">Go back to edit profile page</a><br>
+            <a href="/home">Go back to home page</a>
+        </div>
     </body>
 </html>

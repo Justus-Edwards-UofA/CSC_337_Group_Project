@@ -115,6 +115,14 @@ app.get('/', (req, res) => {
     res.redirect('/login')
 })
 
+app.get('/style.css', (req, res) => {
+    res.sendFile(path.join(__dirname, 'style.css'))
+})
+
+app.get('/user_type', requireLogin, (req, res) => {
+    res.json({ usertype: req.session.usertype })
+})
+
 app.get('/login',(req,res)=>{
     res.sendFile(path.join(__dirname, 'login.html'))
 })
@@ -132,7 +140,7 @@ app.get('/home', requireLogin, (req, res) => {
 })
 
 app.get('/new_user',(req,res)=>{
-    res.sendFile(path.join(__dirname, 'newUser.html'))
+    res.sendFile(path.join(__dirname, 'new_user.html'))
 })
 
 app.post('/login_action', express.urlencoded(), async (req, res) => {
@@ -258,65 +266,331 @@ app.get('/game/:id', requireLogin, async (req, res) => {
             return res.status(404).send('Game not found')
         }
         var page = `
-        <!DOCTYPE html>
-        <html>
-            <head>
-                <title>Not Steam ${game.title}</title>
-                <script>
-                    fetch('/reviews_data/${game._id}')
-                    .then(function (res) { return res.json() })
-                    .then(function (list) {
-                    var ul = document.getElementById('reviewList')
-                    if (list.length==0) {
-                        ul.textContent = 'No reviews yet.'
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Vapor - ${escapeHtml(game.title)}</title>
+        <style>
+            body
+            {
+                margin: 0;
+                background-color: #1b2230;
+                color: #d8dee9;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 14px;
+            }
+            #header
+            {
+                background-color: #1f4f8a;
+                padding: 12px 20px;
+            }
+            #logo
+            {
+                display: inline-block;
+                color: #ffcc33;
+                font-size: 24px;
+                font-weight: bold;
+                margin-right: 30px;
+            }
+            #header a
+            {
+                color: white;
+                text-decoration: none;
+                margin-right: 15px;
+            }
+            #header form
+            {
+                display: inline-block;
+            }
+            #header button
+            {
+                padding: 4px 10px;
+            }
+            #content
+            {
+                width: 860px;
+                margin: 20px auto;
+                padding: 20px;
+                background-color: #252e3e;
+                border: 1px solid #34405a;
+            }
+            h1
+            {
+                font-size: 20px;
+                color: #7fb3ff;
+                margin-top: 0;
+            }
+            h2
+            {
+                color: white;
+                margin-top: 0;
+            }
+            a
+            {
+                color: #7fb3ff;
+            }
+            table
+            {
+                border-collapse: collapse;
+                width: 100%;
+            }
+            th, td
+            {
+                border: 1px solid #3a4760;
+                padding: 8px;
+                text-align: left;
+            }
+            th
+            {
+                background-color: #2f3b52;
+                color: white;
+            }
+            button
+            {
+                background-color: #ffcc33;
+                color: #1b2230;
+                border: 1px solid #d9a600;
+                padding: 6px 14px;
+                font-family: Arial, Helvetica, sans-serif;
+                font-weight: bold;
+                cursor: pointer;
+            }
+            label
+            {
+                display: inline-block;
+                width: 150px;
+                vertical-align: top;
+                padding-top: 4px;
+            }
+            .box
+            {
+                width: 250px;
+                padding: 4px;
+                margin-bottom: 10px;
+                background-color: #1b2230;
+                color: #d8dee9;
+                border: 1px solid #4a5875;
+                font-family: Arial, Helvetica, sans-serif;
+            }
+            textarea.box
+            {
+                height: 80px;
+            }
+            .note
+            {
+                color: #9aa5b8;
+            }
+            .game-info
+            {
+                color: #9aa5b8;
+            }
+            .buy-box
+            {
+                background-color: #2f3b52;
+                padding: 15px;
+                margin: 20px 0;
+            }
+            .buy-box form
+            {
+                display: inline-block;
+            }
+            .buy-right
+            {
+                float: right;
+            }
+            .price
+            {
+                background-color: #1b2230;
+                color: #ffcc33;
+                font-weight: bold;
+                padding: 6px 10px;
+                margin-right: 10px;
+            }
+            .owned
+            {
+                background-color: #1f4f8a;
+                color: white;
+                font-weight: bold;
+                padding: 6px 10px;
+            }
+            .review
+            {
+                background-color: #2f3b52;
+                padding: 10px;
+                margin-bottom: 8px;
+            }
+            .review-tag
+            {
+                font-weight: bold;
+                margin-right: 10px;
+            }
+            .positive .review-tag
+            {
+                color: #7fb3ff;
+            }
+            .negative .review-tag
+            {
+                color: #ffcc33;
+            }
+            #review
+            {
+                width: 500px;
+            }
+            .review p
+            {
+                margin-bottom: 0;
+            }
+        </style>
+        <script>
+            function addLink(span, href, text)
+            {
+                var a = document.createElement('a')
+                a.href = href
+                a.appendChild(document.createTextNode(text))
+                span.appendChild(document.createTextNode(' '))
+                span.appendChild(a)
+            }
+
+            function addRoleLinks()
+            {
+                fetch('/user_type')
+                .then(function (res)
+                {
+                    return res.json()
+                })
+                .then(function (data)
+                {
+                    var span = document.getElementById('role-links')
+                    if (data.usertype == 'developer')
+                    {
+                        addLink(span, '/create_game', 'Create Game')
+                        addLink(span, '/manage_games_developer', 'Manage Games')
+                    }
+                    else if (data.usertype == 'admin')
+                    {
+                        addLink(span, '/manage_users', 'Manage Users')
+                        addLink(span, '/manage_games_admin', 'Manage Games')
+                    }
+                })
+            }
+
+            function makeReview(review)
+            {
+                var div = document.createElement('div')
+                div.setAttribute('class', 'review ' + review.type)
+
+                var tag = document.createElement('span')
+                tag.setAttribute('class', 'review-tag')
+                if (review.type == 'positive')
+                {
+                    tag.appendChild(document.createTextNode('Recommended'))
+                }
+                else
+                {
+                    tag.appendChild(document.createTextNode('Not Recommended'))
+                }
+                div.appendChild(tag)
+
+                var name = document.createElement('span')
+                name.setAttribute('class', 'game-info')
+                name.appendChild(document.createTextNode('by ' + review.username))
+                div.appendChild(name)
+
+                var p = document.createElement('p')
+                p.appendChild(document.createTextNode(review.review))
+                div.appendChild(p)
+
+                return div
+            }
+
+            window.onload = function ()
+            {
+                addRoleLinks()
+                fetch('/reviews_data/${game._id}')
+                .then(function (res)
+                {
+                    return res.json()
+                })
+                .then(function (list)
+                {
+                    var div = document.getElementById('review-list')
+                    var summary = document.getElementById('review-summary')
+                    if (list.length == 0)
+                    {
+                        summary.appendChild(document.createTextNode('No reviews yet.'))
                         return
                     }
-                    for (var i=0; i<list.length;i++) {
-                        var li1 = document.createElement('li')
-                        var li2 = document.createElement('li')
-                        li1.textContent = list[i].type
-                        li2.textContent = list[i].username + ': ' + list[i].review
-                        ul.appendChild(li1)
-                        ul.appendChild(li2)
-                    }   
-                    })
-                </script>
-            </head>
-            <body>
-                <h1>Game Details</h1>
-                <p>Title: ${game.title}</p>
-                <p>Description: ${game.description}</p>
-                <p>Price: $${Number(game.price).toFixed(2)}</p>
-        `
+                    var positive = 0
+                    for (var i = 0; i < list.length; i++)
+                    {
+                        if (list[i].type == 'positive')
+                        {
+                            positive++
+                        }
+                        div.appendChild(makeReview(list[i]))
+                    }
+                    summary.appendChild(document.createTextNode(positive + ' of ' + list.length + ' reviews recommend this game.'))
+                })
+            }
+        </script>
+    </head>
+    <body>
+        <div id="header">
+            <div id="logo">VAPOR</div>
+            <a href="/home">Home</a>
+            <a href="/store">Store</a>
+            <a href="/library">Library</a>
+            <a href="/edit_profile">Edit Profile</a>
+            <span id="role-links"></span>
+            <form action="/logout" method="POST">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+        <div id="content">
+            <h1>${escapeHtml(game.title)}</h1>
+            <p class="game-info">${escapeHtml(game.genre)} | by ${escapeHtml(game.developer)}</p>
+            <p>${escapeHtml(game.description)}</p>
+`
         var owned = await users.findOne({ username: req.session.username, library: game._id })
         if (owned==null) {
             page += `
+            <div class="buy-box">
+                <div class="buy-right">
+                    <span class="price">$${Number(game.price).toFixed(2)}</span>
                     <form action="/purchase/${game._id}" method="POST">
                         <button type="submit">Purchase</button>
                     </form>
-                    <a href="/store">Back to Store</a>
-                    <h1>Reviews</h1>
-                    <ul id="reviewList"></ul>
-                </body>
-            </html>
-        `
+                </div>
+                <h2>Buy ${escapeHtml(game.title)}</h2>
+            </div>
+`
         }
         else {
             page += `
-                    <form action="/review/${game._id}" method="POST">
-                        <input type="radio" id="positive" name="type" group="review_type" value="positive" checked> Positive<br>
-                        <input type="radio" id="negative" name="type" group="review_type" value="negative"> Negative<br>
-                        <label for="review">Review:</label>
-                        <textarea id="review" name="review" placeholder="Enter your review here..."></textarea><br>
-                        <button type="submit">Review Game</button>
-                    </form>
-                    <a href="/store">Back to Store</a>
-                    <h1>Reviews</h1>
-                    <ul id="reviewList"></ul>
-                </body>
-            </html>
-        `
+            <div class="buy-box">
+                <div class="buy-right">
+                    <span class="owned">In Library</span>
+                </div>
+                <h2>Write a Review</h2>
+                <form action="/review/${game._id}" method="POST">
+                    <input type="radio" id="positive" name="type" value="positive" checked> Recommended
+                    <input type="radio" id="negative" name="type" value="negative"> Not Recommended<br><br>
+                    <textarea class="box" id="review" name="review" placeholder="What did you think of this game?"></textarea><br>
+                    <button type="submit">Post Review</button>
+                </form>
+            </div>
+`
         }
+        page += `
+            <h1>Reviews</h1>
+            <p class="note" id="review-summary"></p>
+            <div id="review-list"></div>
+            <br>
+            <a href="/store">Back to Store</a>
+        </div>
+    </body>
+</html>
+`
         res.send(page)
     } catch (err) {
         console.error(err)
@@ -431,31 +705,220 @@ app.get('/game/developer/:id', requireDeveloper, async (req, res) => {
             return res.status(404).send('Game not found')
         }
         var page = `
-        <!DOCTYPE html>
-        <html>
-            <head>
-                <title>Not Steam Game Management</title>
-            </head>
-            <body>
-                <h1>Game Details</h1>
-                <form action="/edit_game/${game._id}" method="POST">
-                    <label for="title">Title:</label>
-                    <input type="text" id="title" name="title" value="${escapeHtml(game.title)}"><br>
-                    <label for="genre">Genre:</label>
-                    <input type="text" id="genre" name="genre" value="${escapeHtml(game.genre)}"><br>
-                    <label for="description">Description:</label>
-                    <textarea id="description" name="description">${escapeHtml(game.description)}</textarea><br>
-                    <label for="price">Price:</label>
-                    <input type="number" id="price" name="price" step="0.01" value="${Number(game.price).toFixed(2)}"><br>
-                    <button type="submit" value="Submit">Update Game</button>
-                </form>
-                <form action="/delete_game/developer/${game._id}" method="POST">
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Vapor - Edit Game</title>
+        <style>
+            body
+            {
+                margin: 0;
+                background-color: #1b2230;
+                color: #d8dee9;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 14px;
+            }
+            #header
+            {
+                background-color: #1f4f8a;
+                padding: 12px 20px;
+            }
+            #logo
+            {
+                display: inline-block;
+                color: #ffcc33;
+                font-size: 24px;
+                font-weight: bold;
+                margin-right: 30px;
+            }
+            #header a
+            {
+                color: white;
+                text-decoration: none;
+                margin-right: 15px;
+            }
+            #header form
+            {
+                display: inline-block;
+            }
+            #header button
+            {
+                padding: 4px 10px;
+            }
+            #content
+            {
+                width: 860px;
+                margin: 20px auto;
+                padding: 20px;
+                background-color: #252e3e;
+                border: 1px solid #34405a;
+            }
+            h1
+            {
+                font-size: 20px;
+                color: #7fb3ff;
+                margin-top: 0;
+            }
+            h2
+            {
+                color: white;
+                margin-top: 0;
+            }
+            a
+            {
+                color: #7fb3ff;
+            }
+            table
+            {
+                border-collapse: collapse;
+                width: 100%;
+            }
+            th, td
+            {
+                border: 1px solid #3a4760;
+                padding: 8px;
+                text-align: left;
+            }
+            th
+            {
+                background-color: #2f3b52;
+                color: white;
+            }
+            button
+            {
+                background-color: #ffcc33;
+                color: #1b2230;
+                border: 1px solid #d9a600;
+                padding: 6px 14px;
+                font-family: Arial, Helvetica, sans-serif;
+                font-weight: bold;
+                cursor: pointer;
+            }
+            label
+            {
+                display: inline-block;
+                width: 150px;
+                vertical-align: top;
+                padding-top: 4px;
+            }
+            .box
+            {
+                width: 250px;
+                padding: 4px;
+                margin-bottom: 10px;
+                background-color: #1b2230;
+                color: #d8dee9;
+                border: 1px solid #4a5875;
+                font-family: Arial, Helvetica, sans-serif;
+            }
+            textarea.box
+            {
+                height: 80px;
+            }
+            .note
+            {
+                color: #9aa5b8;
+            }
+            .game-info
+            {
+                color: #9aa5b8;
+            }
+            .buy-box
+            {
+                background-color: #2f3b52;
+                padding: 15px;
+                margin: 20px 0;
+            }
+            .buy-box form
+            {
+                display: inline-block;
+            }
+            .buy-right
+            {
+                float: right;
+            }
+            .price
+            {
+                background-color: #1b2230;
+                color: #ffcc33;
+                font-weight: bold;
+                padding: 6px 10px;
+                margin-right: 10px;
+            }
+            .owned
+            {
+                background-color: #1f4f8a;
+                color: white;
+                font-weight: bold;
+                padding: 6px 10px;
+            }
+            .review
+            {
+                background-color: #2f3b52;
+                padding: 10px;
+                margin-bottom: 8px;
+            }
+            .review-tag
+            {
+                font-weight: bold;
+                margin-right: 10px;
+            }
+            .positive .review-tag
+            {
+                color: #7fb3ff;
+            }
+            .negative .review-tag
+            {
+                color: #ffcc33;
+            }
+            #review
+            {
+                width: 500px;
+            }
+            .review p
+            {
+                margin-bottom: 0;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="header">
+            <div id="logo">VAPOR</div>
+            <a href="/home">Home</a>
+            <a href="/store">Store</a>
+            <a href="/library">Library</a>
+            <a href="/edit_profile">Edit Profile</a>
+            <a href="/create_game">Create Game</a>
+            <a href="/manage_games_developer">Manage Games</a>
+            <form action="/logout" method="POST">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+        <div id="content">
+            <h1>Edit ${escapeHtml(game.title)}</h1>
+            <form action="/edit_game/${game._id}" method="POST">
+                <label for="title">Title:</label>
+                <input type="text" class="box" id="title" name="title" value="${escapeHtml(game.title)}"><br>
+                <label for="genre">Genre:</label>
+                <input type="text" class="box" id="genre" name="genre" value="${escapeHtml(game.genre)}"><br>
+                <label for="description">Description:</label>
+                <textarea class="box" id="description" name="description">${escapeHtml(game.description)}</textarea><br>
+                <label for="price">Price:</label>
+                <input type="number" class="box" id="price" name="price" step="0.01" min="0" value="${Number(game.price).toFixed(2)}"><br>
+                <button type="submit" value="Submit">Update Game</button>
+            </form>
+            <div class="buy-box">
+                <h2>Delete Game</h2>
+                <p class="note">This removes the game from the store, from every library, and deletes its reviews.</p>
+                <form action="/delete_game/developer/${game._id}" method="POST" onsubmit="return confirm('Delete this game?')">
                     <button type="submit">Delete Game</button>
                 </form>
-                <a href="/manage_games_developer">Back to Game Manager</a>
-            </body>
-        </html>
-        `
+            </div>
+            <a href="/manage_games_developer">Back to Game Manager</a>
+        </div>
+    </body>
+</html>
+`
         res.send(page)
     } catch (err) {
         console.error(err)
@@ -530,23 +993,215 @@ app.get('/game/admin/:id', requireAdmin, async (req, res) => {
             return res.status(404).send('Game not found')
         }
         var page = `
-        <!DOCTYPE html>
-        <html>
-            <head>
-                <title>Not Steam Game Management</title>
-            </head>
-            <body>
-                <h1>Game Details</h1>
-                <p>Title: ${game.title}</p>
-                <p>Description: ${game.description}</p>
-                <p>Price: $${Number(game.price).toFixed(2)}</p>
-                <form action="/delete_game/admin/${game._id}" method="POST">
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Vapor - Manage Game</title>
+        <style>
+            body
+            {
+                margin: 0;
+                background-color: #1b2230;
+                color: #d8dee9;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 14px;
+            }
+            #header
+            {
+                background-color: #1f4f8a;
+                padding: 12px 20px;
+            }
+            #logo
+            {
+                display: inline-block;
+                color: #ffcc33;
+                font-size: 24px;
+                font-weight: bold;
+                margin-right: 30px;
+            }
+            #header a
+            {
+                color: white;
+                text-decoration: none;
+                margin-right: 15px;
+            }
+            #header form
+            {
+                display: inline-block;
+            }
+            #header button
+            {
+                padding: 4px 10px;
+            }
+            #content
+            {
+                width: 860px;
+                margin: 20px auto;
+                padding: 20px;
+                background-color: #252e3e;
+                border: 1px solid #34405a;
+            }
+            h1
+            {
+                font-size: 20px;
+                color: #7fb3ff;
+                margin-top: 0;
+            }
+            h2
+            {
+                color: white;
+                margin-top: 0;
+            }
+            a
+            {
+                color: #7fb3ff;
+            }
+            table
+            {
+                border-collapse: collapse;
+                width: 100%;
+            }
+            th, td
+            {
+                border: 1px solid #3a4760;
+                padding: 8px;
+                text-align: left;
+            }
+            th
+            {
+                background-color: #2f3b52;
+                color: white;
+            }
+            button
+            {
+                background-color: #ffcc33;
+                color: #1b2230;
+                border: 1px solid #d9a600;
+                padding: 6px 14px;
+                font-family: Arial, Helvetica, sans-serif;
+                font-weight: bold;
+                cursor: pointer;
+            }
+            label
+            {
+                display: inline-block;
+                width: 150px;
+                vertical-align: top;
+                padding-top: 4px;
+            }
+            .box
+            {
+                width: 250px;
+                padding: 4px;
+                margin-bottom: 10px;
+                background-color: #1b2230;
+                color: #d8dee9;
+                border: 1px solid #4a5875;
+                font-family: Arial, Helvetica, sans-serif;
+            }
+            textarea.box
+            {
+                height: 80px;
+            }
+            .note
+            {
+                color: #9aa5b8;
+            }
+            .game-info
+            {
+                color: #9aa5b8;
+            }
+            .buy-box
+            {
+                background-color: #2f3b52;
+                padding: 15px;
+                margin: 20px 0;
+            }
+            .buy-box form
+            {
+                display: inline-block;
+            }
+            .buy-right
+            {
+                float: right;
+            }
+            .price
+            {
+                background-color: #1b2230;
+                color: #ffcc33;
+                font-weight: bold;
+                padding: 6px 10px;
+                margin-right: 10px;
+            }
+            .owned
+            {
+                background-color: #1f4f8a;
+                color: white;
+                font-weight: bold;
+                padding: 6px 10px;
+            }
+            .review
+            {
+                background-color: #2f3b52;
+                padding: 10px;
+                margin-bottom: 8px;
+            }
+            .review-tag
+            {
+                font-weight: bold;
+                margin-right: 10px;
+            }
+            .positive .review-tag
+            {
+                color: #7fb3ff;
+            }
+            .negative .review-tag
+            {
+                color: #ffcc33;
+            }
+            #review
+            {
+                width: 500px;
+            }
+            .review p
+            {
+                margin-bottom: 0;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="header">
+            <div id="logo">VAPOR</div>
+            <a href="/home">Home</a>
+            <a href="/store">Store</a>
+            <a href="/library">Library</a>
+            <a href="/edit_profile">Edit Profile</a>
+            <a href="/manage_users">Manage Users</a>
+            <a href="/manage_games_admin">Manage Games</a>
+            <form action="/logout" method="POST">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+        <div id="content">
+            <h1>${escapeHtml(game.title)}</h1>
+            <p class="game-info">${escapeHtml(game.genre)} | by ${escapeHtml(game.developer)}</p>
+            <p>${escapeHtml(game.description)}</p>
+
+            <div class="buy-box">
+                <div class="buy-right">
+                    <span class="price">$${Number(game.price).toFixed(2)}</span>
+                </div>
+                <h2>Remove Game</h2>
+                <p class="note">This removes the game from the store, from every library, and deletes its reviews.</p>
+                <form action="/delete_game/admin/${game._id}" method="POST" onsubmit="return confirm('Delete this game?')">
                     <button type="submit">Delete Game</button>
                 </form>
-                <a href="/manage_games_admin">Back to Game Management</a>
-            </body>
-        </html>
-        `
+            </div>
+            <a href="/manage_games_admin">Back to Game Management</a>
+        </div>
+    </body>
+</html>
+`
         res.send(page)
     } catch (err) {
         console.error(err)

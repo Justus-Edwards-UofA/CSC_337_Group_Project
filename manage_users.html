@@ -1,30 +1,95 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Not Steam Users Management</title>
+        <title>Vapor Users Management</title>
+        <link rel="stylesheet" href="/style.css">
         <script>
-            fetch('/users_data')
-            .then(function (res) { return res.json() })
-            .then(function (list) {
-            var ul = document.getElementById('userList')
-            if (list.length==0) {
-                ul.textContent = 'There are no users available.'
-                return
+            function makeDeleteForm(user)
+            {
+                var form = document.createElement('form')
+                form.action = '/delete_user/' + user._id
+                form.method = 'POST'
+                form.onsubmit = function ()
+                {
+                    return confirm('Delete ' + user.username + '? This also deletes their games and reviews.')
+                }
+                var button = document.createElement('button')
+                button.type = 'submit'
+                button.appendChild(document.createTextNode('Delete'))
+                form.appendChild(button)
+                return form
             }
-            for (var i = 0; i<list.length;i++) {
-                var li = document.createElement('li')
-                var a = document.createElement('a')
-                a.href = '/delete_user/' + list[i]._id
-                a.textContent = list[i].username
-                li.appendChild(a)
-                ul.appendChild(li)
+
+            function makeUserTable(users)
+            {
+                var table = document.createElement('table')
+                var headers = ['Username', 'Account Type', '']
+                var headerRow = document.createElement('tr')
+                for (var i = 0; i < headers.length; i++)
+                {
+                    var th = document.createElement('th')
+                    th.appendChild(document.createTextNode(headers[i]))
+                    headerRow.appendChild(th)
+                }
+                table.appendChild(headerRow)
+
+                for (var i = 0; i < users.length; i++)
+                {
+                    var tr = document.createElement('tr')
+
+                    var nameTd = document.createElement('td')
+                    nameTd.appendChild(document.createTextNode(users[i].username))
+                    tr.appendChild(nameTd)
+
+                    var typeTd = document.createElement('td')
+                    typeTd.appendChild(document.createTextNode(users[i].usertype))
+                    tr.appendChild(typeTd)
+
+                    var deleteTd = document.createElement('td')
+                    deleteTd.appendChild(makeDeleteForm(users[i]))
+                    tr.appendChild(deleteTd)
+
+                    table.appendChild(tr)
+                }
+                return table
             }
-            })
+
+            window.onload = function ()
+            {
+                fetch('/users_data')
+                .then(function (res)
+                {
+                    return res.json()
+                })
+                .then(function (list)
+                {
+                    var div = document.getElementById('user-div')
+                    if (list.length == 0)
+                    {
+                        div.appendChild(document.createTextNode('There are no users.'))
+                        return
+                    }
+                    div.appendChild(makeUserTable(list))
+                })
+            }
         </script>
     </head>
     <body>
-        <h1>Users</h1>
-        <a href="/home">Back to Home</a>
-        <ul id="userList"></ul>
+        <div id="header">
+            <div id="logo">VAPOR</div>
+            <a href="/home">Home</a>
+            <a href="/store">Store</a>
+            <a href="/library">Library</a>
+            <a href="/edit_profile">Edit Profile</a>
+            <a href="/manage_users">Manage Users</a>
+            <a href="/manage_games_admin">Manage Games</a>
+            <form action="/logout" method="POST">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+        <div id="content">
+            <h1>Manage Users</h1>
+            <div id="user-div"></div>
+        </div>
     </body>
 </html>
