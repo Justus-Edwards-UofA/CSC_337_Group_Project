@@ -1,5 +1,4 @@
 # CSC_337_Group_Project
-
 Vapor
 
 This is a Node.js web application built using Express and MongoDB. Follow the
